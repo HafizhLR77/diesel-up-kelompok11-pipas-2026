@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --color-lab-green: #16a34a;
+  --color-lab-deep: #14532d;
+  --color-lab-sky: #e0f2fe;
+  --color-lab-blue: #0284c7;
+  --color-lab-amber: #facc15;
+}
+
+html, body {
+  margin: 0;
+  background: #f6fbf7;
+  font-family: var(--font-sans);
+}
+
+/* ====== Flowchart shapes ====== */
+.fc-oval {
+  border-radius: 9999px;
+}
+.fc-diamond-wrap {
+  width: 240px;
+  height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.fc-diamond {
+  width: 110px;
+  height: 110px;
+  transform: rotate(45deg);
+  border-radius: 12px;
+  position: absolute;
+  top: 20px;
+  left: 65px;
+}
+.fc-diamond-label {
+  position: relative;
+  z-index: 2;
+  max-width: 150px;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.25;
+  font-weight: 600;
+}
+.fc-para {
+  transform: skewX(-14deg);
+}
+.fc-para > div {
+  transform: skewX(14deg);
+}
+
+/* ====== Animasi ====== */
+@keyframes bubble-rise {
+  0% { transform: translateY(0); opacity: 0.9; }
+  100% { transform: translateY(-70px); opacity: 0; }
+}
+.bubble {
+  animation: bubble-rise 1.6s ease-in infinite;
+}
+
+@keyframes stir-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.stir-bar {
+  transform-origin: center;
+  animation: stir-spin 0.7s linear infinite;
+}
+
+@keyframes swirl {
+  0% { transform: rotate(0) scale(1); }
+  50% { transform: rotate(180deg) scale(1.08); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+.liquid-swirl {
+  animation: swirl 2.2s ease-in-out infinite;
+}
+
+@keyframes flow-dash {
+  to { stroke-dashoffset: -16; }
+}
+.flow-line {
+  stroke-dasharray: 6 5;
+  animation: flow-dash 0.8s linear infinite;
+}
+
+/* react flow */
+.react-flow__attribution { display: none; }
