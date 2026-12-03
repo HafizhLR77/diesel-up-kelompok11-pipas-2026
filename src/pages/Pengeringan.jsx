@@ -5,7 +5,8 @@ import { useApp } from '../state/AppContext.jsx';
 import { Card, Page, InfoBox, StepFooter, Button, ErlenmeyerSVG } from '../components/ui.jsx';
 
 export default function Pengeringan() {
-  const { goTo, completeStep, showToast, setProcessField } = useApp();
+  const { goTo, completeStep, showToast, setProcessField, steps } = useApp();
+  const stepNo = steps.findIndex((s) => s.path === 'pengeringan') + 1 || 9;
   const [heater, setHeater] = useState(false);
   const [dryness, setDryness] = useState(0); // 0 = masih berair, 100 = kering
   const [done, setDone] = useState(false);
@@ -27,7 +28,7 @@ export default function Pengeringan() {
   };
 
   return (
-    <Page title="Tahap 8 — Pengeringan Biodiesel" subtitle="Menguapkan sisa air setelah pencucian agar biodiesel murni dan berkualitas."
+    <Page title={`Tahap ${stepNo} — Pengeringan Biodiesel`} subtitle="Menguapkan sisa air setelah pencucian agar biodiesel murni dan berkualitas."
       icon={<Wind size={22} />}>
       <div className="grid md:grid-cols-2 gap-5">
         <Card className="p-6 bg-gradient-to-b from-white to-amber-50/50">

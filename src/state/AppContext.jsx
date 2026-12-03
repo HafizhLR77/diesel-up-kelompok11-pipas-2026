@@ -14,7 +14,25 @@ export const STEPS = [
   { id: 'quiz', label: 'Quiz Evaluasi', path: 'quiz', icon: 'check-circle' },
 ];
 
-export const ALL_PAGES = ['home', 'panduan', 'dashboard', 'flowchart', 'galeri', ...STEPS.map((s) => s.path), 'finish'];
+// Tahap tambahan KHUSUS jalur 2 tahap — disisipkan setelah methoxide:
+// ...methoxide → ESTERIFIKASI → PEMISAHAN 1 → transesterifikasi(reaksi) → pemisahan (kedua) ...
+export const TWO_STAGE_STEPS = [
+  { id: 'esterifikasi', label: 'Esterifikasi', path: 'esterifikasi', icon: 'repeat' },
+  { id: 'pemisahan1', label: 'Pemisahan 1', path: 'pemisahan1', icon: 'git-branch' },
+];
+
+// Daftar langkah sesuai jalur proses
+export function getSteps(route) {
+  if (route !== '2-tahap') return STEPS;
+  const out = [];
+  for (const s of STEPS) {
+    if (s.id === 'reaksi') out.push(...TWO_STAGE_STEPS);
+    out.push(s);
+  }
+  return out;
+}
+
+export const ALL_PAGES = ['home', 'panduan', 'dashboard', 'flowchart', 'galeri', ...STEPS.map((s) => s.path), ...TWO_STAGE_STEPS.map((s) => s.path), 'finish'];
 
 const LS_KEY = 'diesel-up-state-v2';
 const LS_HISTORY_KEY = 'diesel-up-history-v1';
@@ -87,6 +105,8 @@ export function AppProvider({ children }) {
     reactionTempOk: null, // apakah suhu tepat?
     reactionTimeOk: null, // apakah waktu tepat?
     // Pemisahan pertama (jalur 2 tahap): buang air hasil esterifikasi
+    estDone: false,       // esterifikasi sudah dijalankan tuntas?
+    estLayerAttempts: 0,  // jumlah percobaan identifikasi lapisan (pemisahan 1)
     estSeparated: false,  // apakah lapisan air hasil esterifikasi sudah dibuang?
     // Parameter untuk outcome system
     stirring: true,       // apakah diaduk? (default true — ada magnetic stirrer)
@@ -195,8 +215,9 @@ export function AppProvider({ children }) {
   };
 
   // ====== Navigasi dengan guard urutan tahapan ======
-  const stepIndex = STEPS.findIndex((s) => s.path === page);
-  const firstUndone = STEPS.find((s) => !done[s.id]);
+  const stepsForRoute = getSteps(route);
+  const stepIndex = stepsForRoute.findIndex((s) => s.path === page);
+  const firstUndone = stepsForRoute.find((s) => !done[s.id]);
 
   const goTo = (target, opts = {}) => {
     if (ALL_PAGES.includes(target)) {
@@ -212,7 +233,7 @@ export function AppProvider({ children }) {
   };
 
   const progressPct = Math.round(
-    (STEPS.filter((s) => done[s.id]).length / STEPS.length) * 100
+    (stepsForRoute.filter((s) => done[s.id]).length / stepsForRoute.length) * 100
   );
 
   const addQuizResult = (result) => {
@@ -248,7 +269,7 @@ export function AppProvider({ children }) {
         methanol: '', koh: '', methoxideAttempts: 0, methoxideValid: false,
         layerCorrectAttempts: 0, washGentle: null, washCount: 0, dried: false,
         reactionTemp: '', reactionTime: '', reactionTempOk: null, reactionTimeOk: null,
-        estSeparated: false,
+        estDone: false, estLayerAttempts: 0, estSeparated: false,
         stirring: true, kohPercentage: null, methanolRatio: null, ffaTinggi: null,
       });
       setCustomMaterials([]);
@@ -295,7 +316,7 @@ export function AppProvider({ children }) {
       methanol: '', koh: '', methoxideAttempts: 0, methoxideValid: false,
       layerCorrectAttempts: 0, washGentle: null, washCount: 0, dried: false,
       reactionTemp: '', reactionTime: '', reactionTempOk: null, reactionTimeOk: null,
-      estSeparated: false,
+      estDone: false, estLayerAttempts: 0, estSeparated: false,
       stirring: true, kohPercentage: null, methanolRatio: null, ffaTinggi: null,
     });
     setPage('home');
@@ -304,6 +325,7 @@ export function AppProvider({ children }) {
 
   const value = {
     page, goTo, done, completeStep, progressPct,
+    steps: stepsForRoute, // daftar langkah sesuai jalur (1/2 tahap)
     oil, setOil, route, routeReason, decideRoute, analyzeOil,
     settings, setSettings, quizHistory, addQuizResult, resetProgress,
     toast, showToast, firstUndone,

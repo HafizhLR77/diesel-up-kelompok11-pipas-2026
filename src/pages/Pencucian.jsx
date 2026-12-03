@@ -5,7 +5,8 @@ import { useApp } from '../state/AppContext.jsx';
 import { Card, Page, InfoBox, StepFooter, Button } from '../components/ui.jsx';
 
 export default function Pencucian() {
-  const { goTo, completeStep, showToast, process, setProcessField } = useApp();
+  const { goTo, completeStep, showToast, process, setProcessField, steps } = useApp();
+  const stepNo = steps.findIndex((s) => s.path === 'pencucian') + 1 || 8;
 
   const [method, setMethod] = useState(null); // 'gentle' | 'rough'
   const [emulsion, setEmulsion] = useState(false);
@@ -61,7 +62,7 @@ export default function Pencucian() {
   const waterColor = '#7dd3fc';
 
   return (
-    <Page title="Tahap 7 — Pencucian Biodiesel" subtitle="Biodiesel mentah masih mengandung sisa katalis, sabun, metanol, dan pengotor — pencucian dengan air hangat mengangkatnya."
+    <Page title={`Tahap ${stepNo} — Pencucian Biodiesel`} subtitle="Biodiesel mentah masih mengandung sisa katalis, sabun, metanol, dan pengotor — pencucian dengan air hangat mengangkatnya."
       icon={<Waves size={22} />}>
       <div className="grid md:grid-cols-2 gap-5">
         {/* VISUAL */}

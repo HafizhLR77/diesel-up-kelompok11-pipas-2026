@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { FlaskConical, LayoutDashboard, HelpCircle, Menu, X, Home, LogOut } from 'lucide-react';
-import { useApp, STEPS } from '../state/AppContext.jsx';
+import { useApp } from '../state/AppContext.jsx';
 import { Toast } from './ui.jsx';
 import Chatbot from './Chatbot.jsx';
 
@@ -89,15 +89,15 @@ function Header() {
 }
 
 function StepBar() {
-  const { page, goTo, done } = useApp();
-  const inLab = STEPS.some((s) => s.path === page);
+  const { page, goTo, done, steps } = useApp();
+  const inLab = steps.some((s) => s.path === page);
   if (!inLab) return null;
-  const activeIdx = STEPS.findIndex((s) => s.path === page);
+  const activeIdx = steps.findIndex((s) => s.path === page);
 
   return (
     <div className="bg-gradient-to-r from-green-700 via-green-600 to-sky-700">
       <div className="max-w-6xl mx-auto px-4 py-2 flex gap-1.5 overflow-x-auto no-scrollbar">
-        {STEPS.map((s, i) => {
+        {steps.map((s, i) => {
           const active = s.path === page;
           const completed = done[s.id];
           return (

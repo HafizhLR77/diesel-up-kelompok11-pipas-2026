@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Trophy, GitBranch, Network, ListChecks, Award, ChevronRight, Sparkles, Gem, AlertCircle, CheckCircle } from 'lucide-react';
-import { useApp, STEPS } from '../state/AppContext.jsx';
+import { useApp } from '../state/AppContext.jsx';
 import { Card, Page, InfoBox, StepFooter, Button } from '../components/ui.jsx';
 import { computeRarity, RARITY_TIERS, tierForScore } from '../data/rarity.js';
 import { determineOutcome } from '../data/biodieselOutcome.js';
@@ -12,14 +12,17 @@ const STEP_DETAIL = {
   analisis: 'Karakteristik minyak dianalisis; jalur proses ditentukan.',
   penyaringan: 'Minyak disaring; volume minyak ditentukan.',
   methoxide: 'Methoxide terbentuk (takaran divalidasi).',
-  reaksi: 'Reaksi tuntas — jalur 1 tahap langsung, atau 2 tahap: esterifikasi → pemisahan air → transesterifikasi.',
-  pemisahan: 'Lapisan biodiesel dan gliserol diidentifikasi & dipisahkan.',
+  esterifikasi: 'Esterifikasi katalis asam menurunkan FFA — lapisan air terbentuk.',
+  pemisahan1: 'Lapisan air + sisa katalis asam dibuang lewat corong pisah.',
+  reaksi: 'Transesterifikasi katalis basa tuntas — biodiesel mentah + gliserol terbentuk.',
+  pemisahan: 'Lapisan biodiesel dan gliserol diidentifikasi & dipisahkan (pemisahan kedua).',
   pencucian: 'Pencucian lembut berhasil; air pencuci dibuang.',
   pengeringan: 'Sisa air diuapkan hingga biodiesel kering.',
 };
 
 export default function Hasil() {
-  const { goTo, route, done, oil, settings, completeStep, showToast, process, saveBiodiesel, biodieselHistory, user } = useApp();
+  const { goTo, route, done, oil, settings, completeStep, showToast, process, saveBiodiesel, biodieselHistory, user, steps } = useApp();
+  const stepNo = steps.findIndex((s) => s.path === 'hasil') + 1 || 10;
 
   // Build params untuk determineOutcome — TIDAK pakai fallback agar terlihat jika ada yang belum diisi
   const outcomeParams = {
@@ -63,7 +66,7 @@ export default function Hasil() {
   }, []);
 
   return (
-    <Page title="Tahap 10 — Hasil Akhir Biodiesel" subtitle="Seluruh tahapan praktikum virtual telah kamu selesaikan." icon={<Trophy size={22} />}>
+    <Page title={`Tahap ${stepNo} — Hasil Akhir Biodiesel`} subtitle="Seluruh tahapan praktikum virtual telah kamu selesaikan." icon={<Trophy size={22} />}>
       
       {/* ===== OUTCOME CARD (BARU!) ===== */}
       <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 120, delay: 0.1 }}>
@@ -308,7 +311,7 @@ export default function Hasil() {
             </div>
           </div>
           <ul className="space-y-2">
-            {STEPS.filter((s) => s.id !== 'quiz').map((s) => (
+            {steps.filter((s) => s.id !== 'quiz').map((s) => (
               <li key={s.id} className="flex items-start gap-2.5 text-sm">
                 <span className="w-5 h-5 mt-0.5 shrink-0 rounded-full bg-green-500 text-white flex items-center justify-center text-[11px]">✓</span>
                 <div>

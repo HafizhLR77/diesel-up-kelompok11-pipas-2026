@@ -12,6 +12,8 @@ import AlatBahan from './pages/AlatBahan.jsx';
 import Analisis from './pages/Analisis.jsx';
 import Penyaringan from './pages/Penyaringan.jsx';
 import Methoxide from './pages/Methoxide.jsx';
+import Esterifikasi from './pages/Esterifikasi.jsx';
+import Pemisahan1 from './pages/Pemisahan1.jsx';
 import Reaksi from './pages/Reaksi.jsx';
 import Pemisahan from './pages/Pemisahan.jsx';
 import Pencucian from './pages/Pencucian.jsx';
@@ -56,6 +58,8 @@ const PAGES = {
   analisis: Analisis,
   penyaringan: Penyaringan,
   methoxide: Methoxide,
+  esterifikasi: Esterifikasi,
+  pemisahan1: Pemisahan1,
   reaksi: Reaksi,
   pemisahan: Pemisahan,
   pencucian: Pencucian,

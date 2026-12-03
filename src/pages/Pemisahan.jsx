@@ -5,7 +5,9 @@ import { useApp } from '../state/AppContext.jsx';
 import { Card, Page, InfoBox, StepFooter, Button, FunnelSepSVG } from '../components/ui.jsx';
 
 export default function Pemisahan() {
-  const { goTo, completeStep, showToast, process, setProcessField } = useApp();
+  const { goTo, completeStep, showToast, process, setProcessField, route, steps } = useApp();
+  const two = route === '2-tahap';
+  const stepNo = steps.findIndex((s) => s.path === 'pemisahan') + 1 || 6;
 
   const [settled, setSettled] = useState(false); // amati pemisahan
   const [identOpen, setIdentOpen] = useState(false);
@@ -43,7 +45,7 @@ export default function Pemisahan() {
   };
 
   return (
-    <Page title="Tahap 6 — Pemisahan Gliserol & Biodiesel" subtitle="Gunakan corong pisah: endapkan, identifikasi, lalu keluarkan lapisan bawah melalui keran."
+    <Page title={`Tahap ${stepNo} — Pemisahan Gliserol & Biodiesel${two ? ' (Pemisahan Kedua)' : ''}`} subtitle="Gunakan corong pisah: endapkan, identifikasi, lalu keluarkan lapisan bawah melalui keran."
       icon={<GitBranch size={22} />}>
       <div className="grid md:grid-cols-2 gap-5">
         {/* VISUAL */}

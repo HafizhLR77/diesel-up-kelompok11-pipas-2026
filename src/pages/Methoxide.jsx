@@ -200,7 +200,7 @@ export default function Methoxide() {
     if (simPhase !== 2) return;
     completeStep('methoxide');
     showToast('Methoxide siap (simulasi). Lanjut ke reaksi.', 'ok');
-    setTimeout(() => goTo('reaksi'), 900);
+    setTimeout(() => goTo(route === '2-tahap' ? 'esterifikasi' : 'reaksi'), 900);
   };
 
   return (
@@ -399,7 +399,7 @@ export default function Methoxide() {
         onNext={finish}
         nextDisabled={simPhase !== 2}
         nextLabel={simPhase === 2
-          ? `Lanjut ke Reaksi (${route === '2-tahap' ? 'Esterifikasi dulu' : 'Transesterifikasi'})`
+          ? `Lanjut ke ${route === '2-tahap' ? 'Esterifikasi (tahap 1 dari 2)' : 'Transesterifikasi'}`
           : 'Selesaikan simulasi dulu'
         }
       />

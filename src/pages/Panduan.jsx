@@ -1,23 +1,28 @@
 import React from 'react';
 import { BookOpen, ListChecks, MousePointerClick, ShieldAlert, GraduationCap, BarChart3 } from 'lucide-react';
-import { useApp, STEPS } from '../state/AppContext.jsx';
+import { useApp } from '../state/AppContext.jsx';
 import { Card, Page, Button, InfoBox } from '../components/ui.jsx';
 
 export default function Panduan() {
-  const { goTo } = useApp();
+  const { goTo, steps, route } = useApp();
   return (
     <Page title="Petunjuk Penggunaan" subtitle="Ikuti langkah berikut agar pengalaman praktikum virtual berjalan terstruktur." icon={<BookOpen size={22} />}>
       <div className="grid md:grid-cols-2 gap-4">
         <Card className="p-5">
           <h3 className="font-bold text-green-900 flex items-center gap-2 mb-3"><ListChecks size={18} className="text-green-600" /> Alur Praktikum</h3>
           <ol className="space-y-2 text-sm text-slate-700">
-            {STEPS.map((s, i) => (
+            {steps.map((s, i) => (
               <li key={s.id} className="flex gap-2.5 items-start">
                 <span className="w-5 h-5 mt-0.5 shrink-0 rounded-full bg-gradient-to-br from-green-500 to-sky-500 text-white text-[10px] font-bold flex items-center justify-center">{i + 1}</span>
                 <span><b>{s.label}</b> — selesaikan interaksi pada tahap ini agar tombol lanjut aktif.</span>
               </li>
             ))}
           </ol>
+          <p className="text-xs text-slate-500 mt-3">
+            {route === '2-tahap'
+              ? 'Jalur 2 tahap aktif: setelah Methoxide, tahap ESTERIFIKASI dan PEMISAHAN 1 (buang air hasil esterifikasi) disisipkan sebelum Transesterifikasi, lalu Pemisahan (kedua) untuk gliserol.'
+              : 'Jika analisis minyak menemukan FFA tinggi, jalur 2 tahap akan aktif: tahap ESTERIFIKASI dan PEMISAHAN 1 disisipkan setelah Methoxide, sebelum Transesterifikasi.'}
+          </p>
         </Card>
         <div className="space-y-4">
           <Card className="p-5">

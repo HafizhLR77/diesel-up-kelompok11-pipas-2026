@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { BarChart3, Trophy, RefreshCw, ArrowRight, Calendar, CheckCircle2, Circle, User, Hash, FlaskConical, Images } from 'lucide-react';
-import { useApp, STEPS } from '../state/AppContext.jsx';
+import { useApp } from '../state/AppContext.jsx';
 import { Card, Page, Button } from '../components/ui.jsx';
 
 function predikat(score) {
@@ -16,7 +16,7 @@ function fmt(d) {
 }
 
 export default function Dashboard() {
-  const { done, progressPct, quizHistory, resetProgress, goTo, route, oil, biodieselHistory, user } = useApp();
+  const { done, progressPct, quizHistory, resetProgress, goTo, route, oil, biodieselHistory, user, steps } = useApp();
   const latestQuiz = quizHistory.at(-1);
   const latestBio = biodieselHistory.at(-1);
 
@@ -58,7 +58,7 @@ export default function Dashboard() {
               <span className="absolute inset-0 flex items-center justify-center text-2xl font-extrabold text-green-700">{progressPct}%</span>
             </div>
             <p className="text-sm font-bold text-green-900 mt-3">
-              {STEPS.filter((s) => done[s.id]).length}/{STEPS.length} tahapan selesai
+              {steps.filter((s) => done[s.id]).length}/{steps.length} tahapan selesai
             </p>
           </div>
         </Card>
@@ -67,7 +67,7 @@ export default function Dashboard() {
         <Card className="p-5">
           <h3 className="font-bold text-green-900 mb-3">Status Tahapan</h3>
           <ul className="space-y-1.5">
-            {STEPS.map((s) => (
+            {steps.map((s) => (
               <li key={s.id} className="flex items-center gap-2 text-sm">
                 {done[s.id]
                   ? <CheckCircle2 size={16} className="text-green-500 shrink-0" />
@@ -155,7 +155,7 @@ export default function Dashboard() {
       )}
 
       <div className="mt-6 flex flex-wrap gap-3">
-        <Button onClick={() => goTo(STEPS.find((s) => !done[s.id])?.path || 'apd')}>
+        <Button onClick={() => goTo(steps.find((s) => !done[s.id])?.path || 'apd')}>
           <ArrowRight size={16} /> Lanjutkan Praktikum
         </Button>
         <Button variant="secondary" onClick={() => goTo('quiz')}>

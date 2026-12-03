@@ -136,14 +136,18 @@ Simulasi algoritma keputusan pemilihan jalur proses (1 tahap / 2 tahap) berdasar
      - `Pencucian.jsx` menghitung `washCount` setiap kali pencucian
      - `Hasil.jsx` memanggil `determineOutcome()` dengan parameter lengkap, menampilkan outcome card + integrasi dengan rarity system
 
-15. **Pemisahan Pertama pada Jalur 2 Tahap** (UPDATE 5)  
-   - Saat jalur **2 tahap** dipilih, urutan reaksi menjadi 3 langkah:
-     1. **Tahap 1 — Esterifikasi** (katalis asam): FFA + metanol → ester + air
-     2. **Tahap 2 — Pemisahan 1** (BARU): campuran diendapkan, lapisan air + sisa katalis asam dibuang lewat keran corong pisah — visual corong dengan lapisan ester (kuning, atas) dan air (biru, bawah)
-     3. **Tahap 3 — Transesterifikasi** (katalis basa): baru bisa dijalankan **setelah lapisan air dibuang** (gate)
-   - Alasan kimia: air hasil esterifikasi memicu saponifikasi dan sisa asam menetralkan katalis basa — tanpa pemisahan, reaksi basa gagal
-   - Tersimpan di process state (`estSeparated`), tercatat di history biodiesel, dan mempengaruhi outcome **B5 (Minyak Tua/FFA Tinggi)**: jalur 2 tahap hanya "menyelamatkan" dari B5 jika pemisahan air benar-benar dilakukan
-   - Murid yang melompat ke Hasil via navigasi bebas tanpa melakukan pemisahan akan tetap terkena B5
+15. **Pemisahan Terpisah pada Jalur 2 Tahap** (UPDATE 6 — halaman sendiri)  
+   Jalur **2 tahap** kini dipisah menjadi halaman terpisah, urutan lengkap:
+   1. Methoxide
+   2. **Halaman Esterifikasi** (katalis asam) — FFA + metanol → ester + air
+   3. **Halaman Pemisahan 1** — amati pengendapan, identifikasi lapisan (ester vs air), buang lapisan air + sisa katalis asam lewat keran corong pisah
+   4. **Halaman Transesterifikasi** (katalis basa) — terkunci sampai Esterifikasi & Pemisahan 1 selesai
+   5. **Halaman Pemisahan (Kedua)** — identifikasi & pisahkan gliserol
+   - Jalur **1 tahap** tetap: Methoxide → Transesterifikasi → Pemisahan
+   - Daftar langkah (StepBar, Dashboard, Panduan, Hasil) menyesuaikan jalur otomatis (`getSteps(route)`)
+   - Nomor tahap di judul halaman dihitung dinamis dari urutan langkah
+   - State baru: `estDone`, `estLayerAttempts`, `estSeparated` (semua persisten & direset saat logout)
+   - Outcome **B5 (FFA Tinggi)** hanya "diselamatkan" jalur 2 tahap jika `estSeparated = true` (esterifikasi + pemisahan benar-benar dijalankan)
    - Biodiesel tetap terbentuk, namun **kualitas (rarity) turun** akibat keputusan yang kurang tepat.
    - Ini memungkinkan murid mendapatkan biodiesel dengan **semua jenis rarity** (dari JELEK 🥴 hingga SOLUSI MASA DEPAN 🌌).
    - Cocok untuk pembelajaran: murid bisa melihat konsekuensi langsung dari kesalahan prosedural.
