@@ -2,12 +2,15 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { useApp } from './state/AppContext.jsx';
 import Shell from './components/Shell.jsx';
+import Login from './pages/Login.jsx';
 import Home from './pages/Home.jsx';
 import Panduan from './pages/Panduan.jsx';
 import Dashboard from './pages/Dashboard.jsx';
+import Galeri from './pages/Galeri.jsx';
 import Apd from './pages/Apd.jsx';
 import AlatBahan from './pages/AlatBahan.jsx';
 import Analisis from './pages/Analisis.jsx';
+import Penyaringan from './pages/Penyaringan.jsx';
 import Methoxide from './pages/Methoxide.jsx';
 import Reaksi from './pages/Reaksi.jsx';
 import Pemisahan from './pages/Pemisahan.jsx';
@@ -47,9 +50,11 @@ const PAGES = {
   home: Home,
   panduan: Panduan,
   dashboard: Dashboard,
+  galeri: Galeri,
   apd: Apd,
   alat: AlatBahan,
   analisis: Analisis,
+  penyaringan: Penyaringan,
   methoxide: Methoxide,
   reaksi: Reaksi,
   pemisahan: Pemisahan,
@@ -62,7 +67,10 @@ const PAGES = {
 };
 
 export default function App() {
-  const { page, done, firstUndone } = useApp();
+  const { page, done, firstUndone, user } = useApp();
+
+  // Show login screen if no user is logged in
+  if (!user) return <Login />;
 
   // Auto-arahkan ke FINISH saat seluruh tahapan + quiz selesai
   React.useEffect(() => {

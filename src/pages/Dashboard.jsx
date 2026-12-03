@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { BarChart3, Trophy, RefreshCw, ArrowRight, Calendar, CheckCircle2, Circle } from 'lucide-react';
+import { BarChart3, Trophy, RefreshCw, ArrowRight, Calendar, CheckCircle2, Circle, User, Hash, FlaskConical, Images } from 'lucide-react';
 import { useApp, STEPS } from '../state/AppContext.jsx';
 import { Card, Page, Button } from '../components/ui.jsx';
 
@@ -16,11 +16,34 @@ function fmt(d) {
 }
 
 export default function Dashboard() {
-  const { done, progressPct, quizHistory, resetProgress, goTo, route, oil } = useApp();
+  const { done, progressPct, quizHistory, resetProgress, goTo, route, oil, biodieselHistory, user } = useApp();
   const latestQuiz = quizHistory.at(-1);
+  const latestBio = biodieselHistory.at(-1);
 
   return (
-    <Page title="Dashboard Progres Siswa" subtitle="Pantau kemajuan praktikum dan riwayat quiz." icon={<BarChart3 size={22} />}>
+    <Page title="Dashboard Progres Siswa" subtitle="Pantau kemajuan praktikum dan evaluasi." icon={<BarChart3 size={22} />}>
+
+      {/* USER IDENTITY BANNER */}
+      {user && (
+        <Card className="mb-5 p-4 bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200">
+          <div className="flex items-center gap-4">
+            <div className="bg-green-100 rounded-full p-2.5 shrink-0">
+              <User size={22} className="text-green-700" />
+            </div>
+            <div>
+              <p className="font-extrabold text-green-900 text-base">{user.name}</p>
+              <p className="text-xs text-slate-500 flex items-center gap-1">
+                <Hash size={11} /> NIS: {user.nis}
+              </p>
+            </div>
+            <div className="ml-auto text-right">
+              <p className="text-xs font-bold text-green-700">{biodieselHistory.length} biodiesel</p>
+              <p className="text-[10px] text-slate-400">dibuat</p>
+            </div>
+          </div>
+        </Card>
+      )}
+
       <div className="grid md:grid-cols-3 gap-4">
         {/* progres */}
         <Card className="p-5">
@@ -81,6 +104,33 @@ export default function Dashboard() {
         </div>
       </div>
 
+      {/* BIODIESEL TERAKHIR + LINK KE GALERI */}
+      <Card className="mt-5 p-5">
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="font-bold text-green-900 flex items-center gap-2">
+            <FlaskConical size={16} className="text-teal-600" /> Biodiesel Terakhir
+          </h3>
+          <Button variant="secondary" className="text-xs" onClick={() => goTo('galeri')}>
+            <Images size={14} /> Lihat Galeri ({biodieselHistory.length})
+          </Button>
+        </div>
+        {latestBio ? (
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl px-4 py-3 border border-green-100">
+            <div className="text-3xl">{latestBio.tierEmoji}</div>
+            <div className="flex-1">
+              <p className="text-sm font-extrabold text-green-900">{latestBio.id}</p>
+              <p className="text-[10px] text-slate-500">{fmt(latestBio.date)}</p>
+              <p className="text-xs text-slate-600 mt-0.5">{latestBio.tierName} · {latestBio.route}</p>
+            </div>
+            <div className="bg-green-600 text-white text-sm font-extrabold px-3 py-2 rounded-full text-center">
+              {latestBio.score}/99
+            </div>
+          </div>
+        ) : (
+          <p className="text-sm text-slate-400">Belum ada biodiesel. Selesaikan praktikum untuk melihat hasilnya di sini.</p>
+        )}
+      </Card>
+
       {/* riwayat quiz */}
       {quizHistory.length > 0 && (
         <Card className="mt-5 p-5">
@@ -105,11 +155,14 @@ export default function Dashboard() {
       )}
 
       <div className="mt-6 flex flex-wrap gap-3">
-        <Button onClick={() => goTo(STEPS.find((s) => !done[s.id])?.path || 'quiz')}>
+        <Button onClick={() => goTo(STEPS.find((s) => !done[s.id])?.path || 'apd')}>
           <ArrowRight size={16} /> Lanjutkan Praktikum
         </Button>
-        <Button variant="secondary" onClick={() => goTo('quiz', { force: true })}>
+        <Button variant="secondary" onClick={() => goTo('quiz')}>
           Ambil/Ulangi Quiz
+        </Button>
+        <Button variant="secondary" onClick={() => goTo('galeri')}>
+          <Images size={16} /> Galeri Biodiesel
         </Button>
         <Button variant="danger" onClick={resetProgress}>
           <RefreshCw size={16} /> Reset Semua Progres

@@ -5,7 +5,7 @@ import { useApp } from '../state/AppContext.jsx';
 import { Card, Page, InfoBox, StepFooter, Button, ErlenmeyerSVG } from '../components/ui.jsx';
 
 export default function Pengeringan() {
-  const { goTo, completeStep, showToast } = useApp();
+  const { goTo, completeStep, showToast, setProcessField } = useApp();
   const [heater, setHeater] = useState(false);
   const [dryness, setDryness] = useState(0); // 0 = masih berair, 100 = kering
   const [done, setDone] = useState(false);
@@ -13,7 +13,7 @@ export default function Pengeringan() {
   useEffect(() => {
     if (!heater) return;
     const t = setInterval(() => setDryness((d) => {
-      if (d >= 100) { clearInterval(t); setHeater(false); setDone(true); showToast('Biodiesel kering — produk siap!', 'ok'); return 100; }
+      if (d >= 100) { clearInterval(t); setHeater(false); setDone(true); setProcessField({ dried: true }); showToast('Biodiesel kering — produk siap!', 'ok'); return 100; }
       return d + 4;
     }), 150);
     return () => clearInterval(t);

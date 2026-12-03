@@ -55,7 +55,7 @@ export default function Analisis() {
 
   const proceed = () => {
     if (!route) return;
-    goTo('methoxide');
+    goTo('penyaringan');
   };
 
   return (
@@ -209,7 +209,7 @@ export default function Analisis() {
         )}
       </AnimatePresence>
 
-      <StepFooter onBack={() => goTo('alat')} onNext={proceed} nextDisabled={!route} nextLabel={route ? `Lanjut: Pembuatan Methoxide (${route === '1-tahap' ? 'jalur 1 tahap' : 'jalur 2 tahap'})` : 'Analisis dulu'} />
+      <StepFooter onBack={() => goTo('alat')} onNext={proceed} nextDisabled={!route} nextLabel={route ? `Lanjut: Penyaringan Minyak (${route === '1-tahap' ? 'jalur 1 tahap' : 'jalur 2 tahap'})` : 'Analisis dulu'} />
 
       {/* Pengaturan guru */}
       <Modal open={showSettings} onClose={() => setShowSettings(false)} title="Pengaturan Guru / Administrator">

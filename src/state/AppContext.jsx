@@ -4,6 +4,7 @@ export const STEPS = [
   { id: 'apd', label: 'Penggunaan APD', path: 'apd', icon: 'shield' },
   { id: 'alat', label: 'Alat & Bahan', path: 'alat', icon: 'flask' },
   { id: 'analisis', label: 'Analisis Minyak', path: 'analisis', icon: 'search' },
+  { id: 'penyaringan', label: 'Penyaringan', path: 'penyaringan', icon: 'filter' },
   { id: 'methoxide', label: 'Methoxide', path: 'methoxide', icon: 'droplets' },
   { id: 'reaksi', label: 'Transesterifikasi', path: 'reaksi', icon: 'flame' },
   { id: 'pemisahan', label: 'Pemisahan', path: 'pemisahan', icon: 'git-branch' },
@@ -13,9 +14,10 @@ export const STEPS = [
   { id: 'quiz', label: 'Quiz Evaluasi', path: 'quiz', icon: 'check-circle' },
 ];
 
-export const ALL_PAGES = ['home', 'panduan', 'dashboard', 'flowchart', ...STEPS.map((s) => s.path), 'finish'];
+export const ALL_PAGES = ['home', 'panduan', 'dashboard', 'flowchart', 'galeri', ...STEPS.map((s) => s.path), 'finish'];
 
-const LS_KEY = 'diesel-up-state-v1';
+const LS_KEY = 'diesel-up-state-v2';
+const LS_HISTORY_KEY = 'diesel-up-history-v1';
 
 const AppContext = createContext(null);
 
@@ -28,11 +30,33 @@ function loadPersisted() {
   }
 }
 
+function loadHistory() {
+  try {
+    const raw = localStorage.getItem(LS_HISTORY_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+// Generate unique biodiesel ID: "BIO-<NIS>-<counter>-<year>"
+function generateBiodieselId(nis, totalBatch) {
+  const year = new Date().getFullYear();
+  const counter = String(totalBatch + 1).padStart(3, '0');
+  return `BIO-${nis}-${counter}-${year}`;
+}
+
 export function AppProvider({ children }) {
   const persisted = useMemo(loadPersisted, []);
 
   const [page, setPage] = useState('home');
   const [done, setDone] = useState(persisted.done || {});
+
+  // ====== User identity (login) ======
+  const [user, setUser] = useState(persisted.user || null); // { name, nis }
+
+  // ====== Biodiesel history (index/ID system) ======
+  const [biodieselHistory, setBiodieselHistory] = useState(loadHistory);
   const [oil, setOil] = useState(
     persisted.oil || { ffa: '', acidNumber: '', kondisi: '', air: '', riwayat: '' }
   );
@@ -43,14 +67,54 @@ export function AppProvider({ children }) {
     teacherMode: false,
   });
   const [quizHistory, setQuizHistory] = useState(persisted.quizHistory || []);
+
+  // ====== State proses produksi (volume, takaran, keputusan murid) ======
+  const [process, setProcess] = useState(persisted.process || {
+    oilVolume: '',        // volume minyak jelantah (liter)
+    filtered: false,      // minyak sudah disaring?
+    filterQuality: null,  // 'kasar' | 'sedang' | 'halus'
+    methanol: '',         // input murid (mL)
+    koh: '',              // input murid (gram)
+    methoxideAttempts: 0, // jumlah percobaan takaran
+    methoxideValid: false,
+    layerCorrectAttempts: 0,
+    washGentle: null,     // true | false
+    washCount: 0,         // jumlah kali pencucian
+    dried: false,
+    // Pengaturan suhu & waktu reaksi
+    reactionTemp: '',     // suhu reaksi (°C)
+    reactionTime: '',     // waktu reaksi (menit)
+    reactionTempOk: null, // apakah suhu tepat?
+    reactionTimeOk: null, // apakah waktu tepat?
+    // Pemisahan pertama (jalur 2 tahap): buang air hasil esterifikasi
+    estSeparated: false,  // apakah lapisan air hasil esterifikasi sudah dibuang?
+    // Parameter untuk outcome system
+    stirring: true,       // apakah diaduk? (default true — ada magnetic stirrer)
+    kohPercentage: null,  // % KOH dari massa minyak (dihitung saat methoxide valid)
+    methanolRatio: null,  // rasio molar metanol:minyak (dihitung saat methoxide valid)
+    ffaTinggi: null,      // apakah FFA > 2%? (dari analisis)
+  });
+
+  // ====== Materi kustom (eskalasi AI chatbot, dari guru/murid) ======
+  const [customMaterials, setCustomMaterials] = useState(persisted.customMaterials || []);
+
   const [toast, setToast] = useState(null);
 
-  // persist
+  // persist user + process state
   useEffect(() => {
     try {
-      localStorage.setItem(LS_KEY, JSON.stringify({ done, oil, route, routeReason, settings, quizHistory }));
+      localStorage.setItem(LS_KEY, JSON.stringify({ done, oil, route, routeReason, settings, quizHistory, process, customMaterials, user }));
     } catch { /* ignore */ }
-  }, [done, oil, route, routeReason, settings, quizHistory]);
+  }, [done, oil, route, routeReason, settings, quizHistory, process, customMaterials, user]);
+
+  // persist biodiesel history separately
+  useEffect(() => {
+    try {
+      localStorage.setItem(LS_HISTORY_KEY, JSON.stringify(biodieselHistory));
+    } catch { /* ignore */ }
+  }, [biodieselHistory]);
+
+  const setProcessField = (fields) => setProcess((p) => ({ ...p, ...fields }));
 
   // toast auto-dismiss
   useEffect(() => {
@@ -121,9 +185,12 @@ export function AppProvider({ children }) {
     const result = analyzeOil(input);
     if (!result.valid) return result;
     const r = result.useTwoStage ? '2-tahap' : '1-tahap';
+    const ffa = parseFloat(input.ffa);
     setRoute(r);
     setRouteReason(result.reasons);
     setDone((d) => ({ ...d, analisis: true }));
+    // Set ffaTinggi untuk outcome system
+    setProcessField({ ffaTinggi: !isNaN(ffa) && ffa > 2 });
     return { ...result, route: r };
   };
 
@@ -133,18 +200,8 @@ export function AppProvider({ children }) {
 
   const goTo = (target, opts = {}) => {
     if (ALL_PAGES.includes(target)) {
-      const idx = STEPS.findIndex((s) => s.path === target);
-      if (idx > 0 && !opts.force) {
-        const prevMissing = STEPS.slice(0, idx).filter((s) => !done[s.id]);
-        if (prevMissing.length) {
-          showToast(
-            `Tahapan "${prevMissing[0].label}" belum diselesaikan. Selesaikan dulu sebelum melanjutkan.`,
-            'warning'
-          );
-          setPage(prevMissing[0].path);
-          return;
-        }
-      }
+      // Navigasi bebas: murid bisa lanjut meski ada tahap yang belum sempurna
+      // Ini memungkinkan biodiesel dengan berbagai kualitas (rarity rendah hingga tinggi)
       setPage(target);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -162,12 +219,85 @@ export function AppProvider({ children }) {
     setQuizHistory((h) => [...h, { ...result, date: new Date().toISOString() }]);
   };
 
+  // ====== Manajemen materi kustom chatbot ======
+  const addMaterial = (m) => {
+    setCustomMaterials((list) => [
+      ...list,
+      { id: `mat-${Date.now()}`, topic: m.topic, content: m.content, by: m.by || 'murid', date: new Date().toISOString() },
+    ]);
+  };
+  const deleteMaterial = (id) => setCustomMaterials((l) => l.filter((m) => m.id !== id));
+
+  // ====== Login & Logout ======
+  const loginUser = ({ name, nis }) => {
+    setUser({ name, nis });
+  };
+
+  const logoutUser = () => {
+    // WARNING: semua data user akan hilang permanen (tidak ada database)
+    if (confirm('⚠️ PERINGATAN: Jika kamu Sign Out, akun dan semua data praktikum akan HILANG PERMANEN karena website ini tidak memiliki database server.\n\nSemua biodiesel yang telah dibuat, riwayat quiz, dan progres akan terhapus.\n\nApakah kamu yakin ingin melanjutkan Sign Out?')) {
+      setUser(null);
+      setBiodieselHistory([]);
+      setDone({});
+      setOil({ ffa: '', acidNumber: '', kondisi: '', air: '', riwayat: '' });
+      setRoute(null);
+      setRouteReason([]);
+      setQuizHistory([]);
+      setProcess({
+        oilVolume: '', filtered: false, filterQuality: null,
+        methanol: '', koh: '', methoxideAttempts: 0, methoxideValid: false,
+        layerCorrectAttempts: 0, washGentle: null, washCount: 0, dried: false,
+        reactionTemp: '', reactionTime: '', reactionTempOk: null, reactionTimeOk: null,
+        estSeparated: false,
+        stirring: true, kohPercentage: null, methanolRatio: null, ffaTinggi: null,
+      });
+      setCustomMaterials([]);
+      setPage('home');
+      localStorage.removeItem(LS_KEY);
+      localStorage.removeItem(LS_HISTORY_KEY);
+      showToast('Kamu telah Sign Out. Semua data telah dihapus.', 'info');
+    }
+  };
+
+  // ====== Simpan biodiesel selesai ke history ======
+  const saveBiodiesel = ({ score, tier, parts }) => {
+    setBiodieselHistory((h) => {
+      const id = generateBiodieselId(user?.nis || '0000', h.length);
+      const entry = {
+        id,
+        date: new Date().toISOString(),
+        userName: user?.name || 'Anonim',
+        userNis: user?.nis || '-',
+        score,
+        tierName: tier.name,
+        tierEmoji: tier.emoji,
+        route: route || '-',
+        oilFfa: oil.ffa || '-',
+        oilVolume: process.oilVolume || '-',
+        filterQuality: process.filterQuality || '-',
+        reactionTemp: process.reactionTemp || '-',
+        reactionTime: process.reactionTime || '-',
+        estSeparated: route === '2-tahap' ? (process.estSeparated === true ? 'ya' : 'tidak') : '-',
+        partsDetail: parts, // simpan detail breakdown scoring
+      };
+      return [...h, entry];
+    });
+  };
+
   const resetProgress = () => {
     setDone({});
     setOil({ ffa: '', acidNumber: '', kondisi: '', air: '', riwayat: '' });
     setRoute(null);
     setRouteReason([]);
     setQuizHistory([]);
+    setProcess({
+      oilVolume: '', filtered: false, filterQuality: null,
+      methanol: '', koh: '', methoxideAttempts: 0, methoxideValid: false,
+      layerCorrectAttempts: 0, washGentle: null, washCount: 0, dried: false,
+      reactionTemp: '', reactionTime: '', reactionTempOk: null, reactionTimeOk: null,
+      estSeparated: false,
+      stirring: true, kohPercentage: null, methanolRatio: null, ffaTinggi: null,
+    });
     setPage('home');
     showToast('Progres praktikum direset.', 'info');
   };
@@ -177,6 +307,10 @@ export function AppProvider({ children }) {
     oil, setOil, route, routeReason, decideRoute, analyzeOil,
     settings, setSettings, quizHistory, addQuizResult, resetProgress,
     toast, showToast, firstUndone,
+    process, setProcessField,
+    customMaterials, addMaterial, deleteMaterial,
+    user, loginUser, logoutUser,
+    biodieselHistory, saveBiodiesel,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

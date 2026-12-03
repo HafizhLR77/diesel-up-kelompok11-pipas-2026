@@ -1,18 +1,19 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { FlaskConical, LayoutDashboard, HelpCircle, Menu, X, Home } from 'lucide-react';
+import { FlaskConical, LayoutDashboard, HelpCircle, Menu, X, Home, LogOut } from 'lucide-react';
 import { useApp, STEPS } from '../state/AppContext.jsx';
 import { Toast } from './ui.jsx';
 import Chatbot from './Chatbot.jsx';
 
 function Header() {
-  const { goTo, progressPct, page } = useApp();
+  const { goTo, progressPct, page, user, logoutUser } = useApp();
   const [open, setOpen] = React.useState(false);
   const inLab = !['home', 'panduan', 'dashboard'].includes(page);
 
   const links = [
     { label: 'Beranda', target: 'home' },
     { label: 'Dashboard', target: 'dashboard' },
+    { label: 'Galeri', target: 'galeri' },
     { label: 'Petunjuk', target: 'panduan' },
   ];
 
@@ -36,6 +37,12 @@ function Header() {
               {l.label}
             </button>
           ))}
+          {user && (
+            <button onClick={logoutUser}
+              className="ml-2 px-3 py-1.5 rounded-lg text-sm font-semibold text-red-600 hover:bg-red-50 transition flex items-center gap-1.5">
+              <LogOut size={15} /> Sign Out
+            </button>
+          )}
         </nav>
 
         {inLab && (
@@ -69,6 +76,12 @@ function Header() {
               {l.label}
             </button>
           ))}
+          {user && (
+            <button onClick={() => { logoutUser(); setOpen(false); }}
+              className="text-left py-2 text-sm font-semibold text-red-600 flex items-center gap-1.5">
+              <LogOut size={15} /> Sign Out
+            </button>
+          )}
         </div>
       )}
     </header>

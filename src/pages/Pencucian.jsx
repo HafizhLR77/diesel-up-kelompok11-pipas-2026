@@ -5,13 +5,14 @@ import { useApp } from '../state/AppContext.jsx';
 import { Card, Page, InfoBox, StepFooter, Button } from '../components/ui.jsx';
 
 export default function Pencucian() {
-  const { goTo, completeStep, showToast } = useApp();
+  const { goTo, completeStep, showToast, process, setProcessField } = useApp();
 
   const [method, setMethod] = useState(null); // 'gentle' | 'rough'
   const [emulsion, setEmulsion] = useState(false);
   const [washing, setWashing] = useState(false);
   const [washed, setWashed] = useState(false);
   const [drained, setDrained] = useState(false);
+  const [washCycles, setWashCycles] = useState(0); // jumlah siklus pencucian
 
   const chooseMethod = (m) => {
     setMethod(m);
@@ -19,9 +20,11 @@ export default function Pencucian() {
     if (m === 'rough') {
       setWashing(false);
       setEmulsion(true);
+      setProcessField({ washGentle: false });
       showToast('Terlalu kasar! Terbentuk emulsi (sabun + air + biodiesel menyatu) yang sulit dipisah.', 'warning');
     } else {
       setEmulsion(false);
+      setProcessField({ washGentle: true });
     }
   };
 
@@ -30,7 +33,15 @@ export default function Pencucian() {
     setTimeout(() => {
       setWashing(false);
       setWashed(true);
-      showToast('Pencucian perlahan berhasil: katalis, sabun, metanol, dan pengotor larut ke air.', 'ok');
+      const newCount = washCycles + 1;
+      setWashCycles(newCount);
+      // Update total washCount di process state
+      setProcessField({ washCount: newCount });
+      if (newCount < 3) {
+        showToast(`Pencucian ke-${newCount} berhasil. Disarankan 3-4 kali pencucian untuk hasil optimal.`, 'info');
+      } else {
+        showToast(`Pencucian ke-${newCount} berhasil: katalis, sabun, metanol, dan pengotor larut ke air.`, 'ok');
+      }
     }, 3000);
   };
 
@@ -41,7 +52,7 @@ export default function Pencucian() {
 
   const finish = () => {
     completeStep('pencucian');
-    showToast('Pencucian tuntas. Lanjut ke pengeringan.', 'ok');
+    showToast(`Pencucian tuntas (${washCycles}x). Lanjut ke pengeringan.`, 'ok');
     setTimeout(() => goTo('pengeringan'), 900);
   };
 
@@ -119,13 +130,29 @@ export default function Pencucian() {
               )}
             </AnimatePresence>
             <div className="mt-4 flex gap-2">
-              <Button disabled={method !== 'gentle' || washed} onClick={wash} variant="primary" className="flex-1">
-                <Droplet size={16} /> {washed ? 'Tercuci ✓' : 'Lakukan Pencucian'}
+              <Button disabled={method !== 'gentle' || washing} onClick={wash} variant="primary" className="flex-1">
+                <Droplet size={16} /> {washing ? 'Mencuci...' : 'Lakukan Pencucian'}
               </Button>
-              <Button disabled={!washed || drained} onClick={drain} variant="secondary" className="flex-1">
-                {drained ? 'Air Dibuang ✓' : 'Pisahkan Air'}
-              </Button>
+              {washed && !drained && (
+                <Button onClick={drain} variant="secondary" className="flex-1">
+                  Pisahkan Air
+                </Button>
+              )}
             </div>
+            
+            {/* Counter pencucian */}
+            {washCycles > 0 && (
+              <div className="mt-3 bg-sky-50 border-2 border-sky-300 rounded-xl p-3">
+                <p className="text-sm font-bold text-sky-800 text-center">
+                  Pencucian: {washCycles}x {washCycles >= 3 ? '✓ Optimal (3-4x)' : '⚠️ Kurang (minimal 3x)'}
+                </p>
+                {washed && drained && washCycles < 4 && (
+                  <Button onClick={() => { setWashed(false); setDrained(false); }} variant="secondary" className="w-full mt-2 text-xs">
+                    Cuci Lagi (untuk hasil lebih baik)
+                  </Button>
+                )}
+              </div>
+            )}
           </Card>
 
           <InfoBox type="info" title="Mengapa biodiesel perlu dicuci?">
@@ -143,7 +170,7 @@ export default function Pencucian() {
         </div>
       </div>
 
-      <StepFooter onBack={() => goTo('pemisahan')} onNext={finish} nextDisabled={!drained} nextLabel={drained ? 'Lanjut ke Pengeringan' : 'Selesaikan pencucian'} />
+      <StepFooter onBack={() => goTo('pemisahan')} onNext={finish} nextDisabled={!drained || washCycles < 1} nextLabel={drained ? 'Lanjut ke Pengeringan' : 'Selesaikan pencucian'} />
     </Page>
   );
 }

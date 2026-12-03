@@ -5,7 +5,7 @@ import { useApp } from '../state/AppContext.jsx';
 import { Card, Page, InfoBox, StepFooter, Button, FunnelSepSVG } from '../components/ui.jsx';
 
 export default function Pemisahan() {
-  const { goTo, completeStep, showToast } = useApp();
+  const { goTo, completeStep, showToast, process, setProcessField } = useApp();
 
   const [settled, setSettled] = useState(false); // amati pemisahan
   const [identOpen, setIdentOpen] = useState(false);
@@ -23,6 +23,8 @@ export default function Pemisahan() {
     // lapisan atas = biodiesel, bawah = gliserol
     const ok = (layer === 'atas' && choice === 'biodiesel') || (layer === 'bawah' && choice === 'gliserol');
     setCorrect(ok);
+    // catat jumlah percobaan untuk rarity
+    setProcessField({ layerCorrectAttempts: (process.layerCorrectAttempts || 0) + 1 });
     if (ok) showToast('Benar! Lapisan atas biodiesel (densitas kecil), bawah gliserol (densitas besar).', 'ok');
     else showToast('Belum tepat. Perhatikan perbedaan densitas: biodiesel ±0,88 g/mL, gliserol ±1,26 g/mL.', 'warning');
   };
